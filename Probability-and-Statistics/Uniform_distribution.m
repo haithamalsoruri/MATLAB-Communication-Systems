@@ -1,14 +1,14 @@
 %{
 clc;clear all ;close all;clf
-%تحديد النطاق 
+%تحديد النطاق
 a=5;
 b=10;
 n=10000;
-%توليد بيانات ضمن النطاق 
+%توليد بيانات ضمن النطاق
  x=a+(b-a)*rand(1,n);
  fprintf('data generation \n')
  disp(x(1:30));
- 
+
  histogram(x,20,'Normalization','pdf');
  % ... (الكود السابق الخاص بك) ...
 
@@ -29,7 +29,7 @@ legend('Empirical (Data)', 'Theoretical PDF');
 figure;
 
 % 1. الـ CDF التجريبي (من البيانات التي ولدتها)
-cdfplot(x); 
+cdfplot(x);
 hold on;
 
 % 2. الـ CDF النظري (المعادلة الرياضية)
