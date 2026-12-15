@@ -1,6 +1,6 @@
 
 function sync_to_github()
-% Synchronize MATLAB project with GitHub through a Git bundle.
+% Synchronize MATLAB project with GitHub through a verified Git bundle.
 
 repo = fullfile(matlabdrive, 'MATLAB-Communication-Systems');
 
@@ -40,9 +40,32 @@ else
     fprintf('\nNo new changes to commit.\n');
 end
 
-fprintf('\n===== 4. CREATE UPDATE BUNDLE =====\n');
+fprintf('\n===== 4. CREATE VERIFIED BUNDLE =====\n');
+
 runGit('git bundle create MATLAB-Comm-Updates.bundle main');
 runGit('git bundle verify MATLAB-Comm-Updates.bundle');
+
+[status, localHash] = system('git rev-parse main');
+if status ~= 0
+    error('Could not read local commit.');
+end
+localHash = strtrim(localHash);
+
+[status, bundleOutput] = system( ...
+    'git bundle list-heads MATLAB-Comm-Updates.bundle refs/heads/main');
+
+if status ~= 0
+    error('Could not read bundle commit.');
+end
+
+parts = regexp(strtrim(bundleOutput), '\s+', 'split');
+
+if isempty(parts) || ~strcmp(parts{1}, localHash)
+    error('Bundle commit does not match local main.');
+end
+
+fprintf('\n===== VERIFIED COMMIT =====\n');
+fprintf('%s\n', localHash);
 
 fprintf('\n===== COMPLETED =====\n');
 fprintf('Download this file:\n%s\n', ...
