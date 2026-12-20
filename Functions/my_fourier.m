@@ -1,39 +1,27 @@
 function X=my_fourier(x,t,f,Ts)
- %{
+ %%function X = my_fourier(x,t,f,Ts)
 
-
-INPUT:
-    x       // عينات الإشارة
-    t       // الأزمنة المقابلة للعينات
-    f       // الترددات المطلوب تحليلها
-    Ts      // الفترة الزمنية بين العينات
-
-FOR k = 1 TO length(f)
-
-    sum = 0
-
-    FOR n = 1 TO length(x)
-
-        theta = 2*pi*f(k)*t(n)
-
-        W = cos(theta) - j*sin(theta)
-
-        P = x(n)*W
-
-        sum = sum + P
-
-    END FOR
-
-    X(k) = sum*Ts
-
-END FOR
-
-OUTPUT X
-
-
-    %}
-
-
+% MY_FOURIER حساب تحويل فورييه للإشارة باستخدام التكامل العددي.
+%
+% INPUT:
+%   x  : عينات الإشارة
+%   t  : الأزمنة المقابلة للعينات
+%   f  : الترددات المطلوب تحليلها
+%   Ts : الفترة الزمنية بين العينات
+%
+% ALGORITHM:
+%   FOR k = 1 TO length(f)
+%       Sum = 0
+%       FOR n = 1 TO length(x)
+%           theta = 2*pi*f(k)*t(n)
+%           W = cos(theta) - 1i*sin(theta)
+%           Sum = Sum + x(n)*W
+%       END FOR
+%       X(k) = Sum*Ts
+%   END FOR
+%
+% OUTPUT:
+%   X : قيم تحويل فورييه عند الترددات المحددة
 for k = 1:length(f)
     Sum = 0;
 
@@ -52,8 +40,5 @@ for k = 1:length(f)
     X(k) = Sum*Ts;
 
 end
-plot(f,abs(X))
-grid on
-xlabel('Frequency (Hz)')
-ylabel('|X(f)|')
+
 end
