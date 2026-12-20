@@ -1,23 +1,59 @@
+
 function y = periodic(signalFunc,t,T,varargin)
-% PERIODIC
-% Generate periodic version of any signal.
+% PERIODIC توليد نسخة دورية من إشارة أساسية
 %
-% Syntax:
-%   y = periodic(signalFunc,t,T,varargin)
+% الوصف:
+%   تكرر الدالة الإشارة الأساسية دورياً باستخدام
+%   طي الزمن داخل فترة زمنية مركزها الصفر.
 %
-% Inputs:
-%   signalFunc : Handle to signal function (e.g. @rect, @tri)
-%   t          : Time vector
-%   T          : Period
-%   varargin   : Additional parameters of signal function
+% العلاقة الرياضية:
+%   tp = mod(t+T/2,T)-T/2
+%   y  = signalFunc(tp,varargin{:})
 %
-% Output:
-%   y          : Periodic signal
+% المدخلات:
+%   signalFunc : مقبض الدالة الأساسية مثل @rect أو @tri.
+%   t          : متجه الزمن.
+%   T          : الفترة الزمنية للإشارة الدورية.
+%   varargin   : معاملات إضافية للدالة الأساسية.
+%
+% المخرجات:
+%   y : الإشارة الدورية الناتجة.
+%
+% مثال:
+%   t = -5:0.01:5;
+%   y = periodic(@rect,t,4,2);
+%   plot(t,y);
+%
+% ملاحظات:
+%   - يجب أن تكون T قيمة موجبة.
+%   - المعاملات الإضافية تمرر إلى الدالة الأساسية.
+%   - عند استخدام rect يكون ترتيب المعاملات:
+%     الفترة الدورية ثم عرض النبضة.
+%
+% انظر أيضاً:
+%   rect, tri, mod
 
-% Fold time into one period centered at zero
-tp = mod(t + T/2, T) - T/2;
+    % التحقق من مقبض الدالة.
+    if ~isa(signalFunc,'function_handle')
+        error('يجب أن يكون signalFunc مقبض دالة صالحاً.');
+    end
 
-% Evaluate the original signal on folded time
-y = signalFunc(tp, varargin{:});
+    % التحقق من متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن حقيقياً وصالحاً.');
+    end
+
+    % التحقق من الفترة الدورية.
+    if ~isnumeric(T) || ~isscalar(T) || ...
+            ~isreal(T) || ~isfinite(T) || T<=0
+        error('يجب أن تكون T قيمة موجبة وحقيقية.');
+    end
+
+    % طي الزمن داخل فترة مركزها الصفر.
+    tp = mod(t+T/2,T)-T/2;
+
+    % حساب الإشارة باستخدام الزمن المطوي.
+    y = signalFunc(tp,varargin{:});
 
 end

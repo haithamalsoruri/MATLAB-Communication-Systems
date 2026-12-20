@@ -1,26 +1,69 @@
-function y = uimpulse(t)
-%UIMPULSE Approximate Continuous-Time Unit Impulse
-%
-% Mathematical definition:
-%
-%             {∞ , t = 0
-% δ(t) =
-%             {0 , t ≠ 0
-%
-% Note:
-% This function provides a numerical approximation suitable
-% for plotting and simulation. It is NOT the ideal Dirac delta.
-%
-% Input:
-%   t : Time vector
-%
-% Output:
-%   y : Approximate unit impulse
 
+function y = uimpulse(t)
+% UIMPULSE توليد تقريب عددي لنبضة الوحدة
+%
+% الوصف:
+%   تقوم هذه الدالة بتوليد تقريب متقطع لنبضة الوحدة
+%   (Unit Impulse) باستخدام عينة واحدة غير صفرية.
+%
+% الفكرة الرياضية:
+%   مساحة نبضة الوحدة تساوي واحداً:
+%
+%       Integral(delta(t)) dt = 1
+%
+%   وللمحافظة على هذه المساحة في التمثيل العددي:
+%
+%       Impulse Height = 1/dt
+%
+% المدخلات:
+%   t : متجه الزمن، ويشترط أن يكون:
+%       - متجهاً يحتوي على عينتين على الأقل.
+%       - متزايداً بانتظام.
+%
+% المخرجات:
+%   y : متجه الإشارة الناتجة، وبنفس حجم متجه الزمن.
+%
+% مثال:
+%   dt = 0.01;
+%   t = -1:dt:1;
+%   y = uimpulse(t);
+%   stem(t,y);
+%
+%   النتائج المتوقعة:
+%       Sampling Interval = 0.01
+%       Impulse Height    = 100
+%       Approximate Area  = 1
+%
+% ملاحظة:
+%   توضع النبضة عند أقرب عينة إلى الزمن صفر.
+%   هذا تمثيل عددي تقريبي وليس نبضة ديراك المثالية.
+%
+% انظر أيضاً:
+%   stem, sum, diff
+
+    % التحقق من أن متجه الزمن يحتوي على عينتين على الأقل.
+    if ~isvector(t) || numel(t) < 2
+        error('يجب أن يكون t متجهاً يحتوي على عينتين على الأقل.');
+    end
+
+    % حساب الفروق بين عينات الزمن المتتالية.
+    dt_values = diff(t);
+
+    % استخدام أول فرق زمني لتحديد فترة أخذ العينات.
+    dt = dt_values(1);
+
+    % التحقق من أن الزمن متزايد وأن فترات العينات متساوية.
+    if dt <= 0 || any(abs(dt_values-dt) > 1e-10)
+        error('يجب أن يكون متجه الزمن متزايداً ومنتظماً.');
+    end
+
+    % إنشاء إشارة ابتدائية جميع عيناتها تساوي صفراً.
     y = zeros(size(t));
 
-    [~, index] = min(abs(t));
+    % تحديد فهرس العينة الأقرب إلى الزمن صفر.
+    [~,index] = min(abs(t));
 
-    y(index) = 1;
+    % تعيين ارتفاع النبضة بحيث تكون مساحتها التقريبية واحداً.
+    y(index) = 1/dt;
 
 end

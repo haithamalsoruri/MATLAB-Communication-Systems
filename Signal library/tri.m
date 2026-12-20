@@ -1,25 +1,39 @@
-function y = tri(t,T)
-%TRI Continuous-Time Triangular Pulse
-%
-% Mathematical definition:
-%
-% tri(t,T)=1-|t|/T    for |t|<=T
-%          =0         otherwise
-%
-% Equivalent form:
-%
-% tri(t,T)=
-% (r(t+T)-2r(t)+r(t-T))/T
-%
-% Inputs:
-%   t : Time vector
-%   T : Half-width of the triangle
-%
-% Output:
-%   y : Triangular pulse
 
-    y = ( ramp(t + T) ...
-        - 2*ramp(t) ...
-        + ramp(t - T) ) / T;
+function y = tri(t,T)
+% TRI توليد إشارة مثلثية
+%
+% الوصف:
+%   تولد الدالة نبضة مثلثية متماثلة حول الصفر.
+%
+% العلاقة:
+%   y(t) = max(1-abs(t)/T,0)
+%
+% المدخلات:
+%   t : متجه الزمن.
+%   T : نصف عرض النبضة المثلثية.
+%
+% المخرجات:
+%   y : الإشارة المثلثية.
+%
+% مثال:
+%   t = -5:0.01:5;
+%   y = tri(t,2);
+%   plot(t,y);
+%
+% انظر أيضاً:
+%   rect, ramp
+
+    if ~isnumeric(t) || ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجهاً رقمياً حقيقياً وصالحاً.');
+    end
+
+    if ~isnumeric(T) || ~isscalar(T) || ...
+            ~isreal(T) || ~isfinite(T) || T<=0
+        error('يجب أن يكون T قيمة موجبة.');
+    end
+
+    % توليد النبضة المثلثية.
+    y = max(1-abs(t)./T,0);
 
 end

@@ -1,51 +1,27 @@
-clc; clear; close all;
 
-%% =========================
-%% Parameters
-%% =========================
-N = 1e6;                  
-SNR_dB = 0:1:12;          
-BER_sim = zeros(size(SNR_dB));
-BER_theory = zeros(size(SNR_dB));
+% BPSK_AWGN_SIMULATION
+% واجهة تشغيل محاكاة BPSK عبر قناة AWGN
+%
+% الوصف:
+%   يستدعي هذا الملف البرنامج الأساسي AWGN_BPSK.m
+%   لتنفيذ محاكاة نظام BPSK وحساب BER ورسم النتائج.
+%
+% ملاحظة:
+%   تم فصل خوارزمية المحاكاة في ملف واحد لتجنب تكرار الكود.
+%
+% انظر أيضاً:
+%   AWGN_BPSK
 
-%% =========================
-%% Simulation
-%% =========================
-for i = 1:length(SNR_dB)
+% تحديد مسار المجلد الذي يوجد فيه هذا الملف.
+currentFolder = fileparts(mfilename('fullpath'));
 
-    bits = rand(1, N) < 0.5;      % Source bits
-    tx = 2*bits - 1;              % BPSK mapping
+% تحديد المسار الكامل للملف الأساسي.
+mainFile = fullfile(currentFolder,'AWGN_BPSK.m');
 
-    snr = 10^(SNR_dB(i)/10);
-    N0 = 1/snr;
-
-    noise = sqrt(N0/2)*randn(1, N);
-    rx = tx + noise;
-
-    bits_hat = rx > 0;
-
-    BER_sim(i) = sum(bits ~= bits_hat)/N;
-    
-    % التعديل هنا: استخدام erfc بدلاً من qfunc لتجنب مشكلة الـ Toolbox
-    BER_theory(i) = 0.5 * erfc(sqrt(snr)); 
-
+% التأكد من وجود الملف الأساسي قبل تشغيله.
+if ~isfile(mainFile)
+    error('لم يتم العثور على الملف AWGN_BPSK.m في المجلد نفسه.');
 end
 
-%% =========================
-%% Plot Results
-%% =========================
-figure('Color','w');
-
-semilogy(SNR_dB, BER_sim, 'bo-', 'LineWidth', 1.5);
-hold on;
-semilogy(SNR_dB, BER_theory, 'r--', 'LineWidth', 2);
-
-grid on;
-
-xlabel('SNR (dB)');
-ylabel('Bit Error Rate (BER)');
-title('BPSK over AWGN Channel - BER Performance');
-
-legend('Simulation', 'Theoretical');
-
-saveas(gcf,'BER_BPSK_AWGN.png');
+% تشغيل المحاكاة الأساسية.
+run(mainFile);

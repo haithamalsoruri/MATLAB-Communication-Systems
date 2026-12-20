@@ -1,30 +1,46 @@
-function tNew = timeShift(t,t0)
-%TIMESHIFT Continuous-Time Time Shift
-%
-% Mathematical definition:
-%
-% x(t) ---> x(t-t0)
-%
-% Input:
-%   t  : Time vector
-%   t0 : Shift amount
-%
-% Output:
-%   tNew : Shifted time vector
 
+function tNew = timeShift(t,t0)
+% TIMESHIFT إزاحة متجه الزمن
+%
+% الوصف:
+%   تقوم الدالة بإزاحة متجه الزمن بمقدار t0.
+%
+% العلاقة الرياضية:
+%   tNew = t - t0
+%
+% المدخلات:
+%   t  : متجه الزمن الأصلي.
+%   t0 : مقدار الإزاحة الزمنية.
+%
+% المخرجات:
+%   tNew : متجه الزمن بعد الإزاحة.
+%
+% مثال:
+%   t = -5:0.01:5;
+%   x = rect(timeShift(t,2),1);
+%   plot(t,x);
+%
+% ملاحظات:
+%   - إذا كانت t0 موجبة يحدث تأخير للإشارة.
+%   - إذا كانت t0 سالبة يحدث تقدم للإشارة.
+%   - الدالة تحول متجه الزمن فقط.
+%
+% انظر أيضاً:
+%   timeReverse, timeScale
+
+    % التحقق من صلاحية متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن رقمياً وحقيقياً وصالحاً.');
+    end
+
+    % التحقق من أن مقدار الإزاحة قيمة عددية حقيقية.
+    if ~isnumeric(t0) || ~isscalar(t0) || ...
+            ~isreal(t0) || ~isfinite(t0)
+        error('يجب أن تكون t0 قيمة عددية حقيقية.');
+    end
+
+    % تطبيق الإزاحة الزمنية.
     tNew = t - t0;
 
 end
-%{
-t = -5:0.01:5;
-
-subplot(2,1,1)
-plot(t,rect(t,2))
-grid on
-title('Original')
-
-subplot(2,1,2)
-plot(t,rect(timeShift(t,2),2))
-grid on
-title('Delayed')
-%}

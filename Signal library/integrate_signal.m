@@ -1,6 +1,70 @@
-function y = integrateSignal(t,x)
-%INTEGRATESIGNAL Cumulative integral
 
+function y = integrate_signal(t,x)
+% INTEGRATE_SIGNAL حساب التكامل التراكمي للإشارة
+%
+% الوصف:
+%   تحسب الدالة التكامل العددي التراكمي للإشارة x
+%   ابتداءً من أول نقطة زمنية وحتى كل نقطة لاحقة.
+%
+% العلاقة الرياضية:
+%   y(t) = Integral(x(tau), tau=t(1)..t)
+%
+% المدخلات:
+%   t : متجه الزمن.
+%   x : عينات الإشارة.
+%
+% المخرجات:
+%   y : عينات التكامل التراكمي.
+%
+% مثال:
+%   t = 0:0.01:2*pi;
+%   x = sin(t);
+%   y = integrate_signal(t,x);
+%   plot(t,y);
+%
+% ملاحظات:
+%   - تكون قيمة التكامل عند أول عينة صفراً.
+%   - تستخدم الدالة cumtrapz للتكامل العددي التراكمي.
+%   - تعتمد الدقة على عدد العينات والفاصل الزمني.
+%
+% انظر أيضاً:
+%   cumtrapz, trapz, differentiate
+
+    % التحقق من متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || numel(t)<2 || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن حقيقياً وصالحاً.');
+    end
+
+    % التحقق من الإشارة.
+    if ~isnumeric(x) || ~isvector(x) || isempty(x) || ...
+            any(~isfinite(x))
+        error('يجب أن يكون x متجهاً رقمياً صالحاً.');
+    end
+
+    % التأكد من توافق عدد العينات.
+    if numel(t) ~= numel(x)
+        error('يجب أن يتساوى عدد عناصر t و x.');
+    end
+
+    % حفظ اتجاه الإشارة الأصلي.
+    wasColumn = iscolumn(x);
+
+    % توحيد اتجاه المتجهات.
+    t = t(:);
+    x = x(:);
+
+    % التأكد من أن الزمن متزايد.
+    if any(diff(t)<=0)
+        error('يجب أن يكون متجه الزمن متزايداً.');
+    end
+
+    % حساب التكامل التراكمي.
     y = cumtrapz(t,x);
+
+    % إعادة اتجاه الناتج الأصلي.
+    if ~wasColumn
+        y = y.';
+    end
 
 end

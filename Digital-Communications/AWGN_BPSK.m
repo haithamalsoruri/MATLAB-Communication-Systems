@@ -1,50 +1,129 @@
-clc; clear; close all;
 
-%% =========================
-%% Parameters
-%% =========================
-N = 1e6;                  
-SNR_dB = 0:1:12;          
+% AWGN_BPSK
+% محاكاة نظام تضمين BPSK عبر قناة ضوضاء غاوسية بيضاء مضافة AWGN
+%
+% الوصف:
+%   يحاكي البرنامج إرسال بتات ثنائية باستخدام تضمين BPSK،
+%   ثم إضافة ضوضاء غاوسية إلى الإشارة وحساب معدل خطأ البتات.
+%
+% نموذج الإرسال:
+%   0 -> -1
+%   1 -> +1
+%
+% نموذج القناة:
+%   r = s + n
+%
+% حيث:
+%   s : الإشارة المرسلة.
+%   n : ضوضاء غاوسية بمتوسط صفر.
+%   r : الإشارة المستقبلة.
+%
+% قاعدة الكشف:
+%   إذا r > 0 يتم اتخاذ القرار 1.
+%   إذا r <= 0 يتم اتخاذ القرار 0.
+%
+% العلاقة النظرية:
+%   BER = 0.5*erfc(sqrt(Eb/N0))
+%
+% ملاحظة:
+%   يفترض البرنامج أن طاقة البت Eb تساوي 1،
+%   وأن SNR المستخدم يمثل Eb/N0.
+%
+% انظر أيضاً:
+%   rand, randn, erfc, semilogy
+
+clc;
+clear;
+close all;
+
+%% 1. تحديد إعدادات المحاكاة
+
+% عدد البتات المراد إرسالها.
+N = 1e6;
+
+% تحديد قيم نسبة طاقة البت إلى كثافة الضوضاء بالديسيبل.
+SNR_dB = 0:1:12;
+
+% تهيئة متجه لتخزين BER الناتج عن المحاكاة.
 BER_sim = zeros(size(SNR_dB));
+
+% تهيئة متجه لتخزين BER النظري.
 BER_theory = zeros(size(SNR_dB));
 
-%% =========================
-%% Simulation
-%% =========================
-for i = 1:length(SNR_dB)
+%% 2. تنفيذ محاكاة نظام BPSK
 
-    bits = rand(1, N) < 0.5;      % Source bits
-    tx = 2*bits - 1;              % BPSK mapping
+% المرور على جميع قيم SNR.
+for i = 1:numel(SNR_dB)
 
-    snr = 10^(SNR_dB(i)/10);
-    N0 = 1/snr;
+    % توليد سلسلة بتات عشوائية.
+    bits = rand(1,N) < 0.5;
 
-    noise = sqrt(N0/2)*randn(1, N);
+    % تحويل البتات إلى رموز BPSK:
+    % 0 يتحول إلى -1.
+    % 1 يتحول إلى +1.
+    tx = 2*bits - 1;
+
+    % تحويل SNR من الديسيبل إلى القيمة الخطية.
+    snr_linear = 10^(SNR_dB(i)/10);
+
+    % حساب كثافة الضوضاء N0 بافتراض Eb = 1.
+    N0 = 1/snr_linear;
+
+    % توليد ضوضاء غاوسية بمتوسط صفر.
+    % الانحراف المعياري للضوضاء هو sqrt(N0/2).
+    noise = sqrt(N0/2)*randn(1,N);
+
+    % إضافة الضوضاء إلى الإشارة المرسلة.
     rx = tx + noise;
 
+    % اتخاذ قرار الكشف باستخدام العتبة صفر.
     bits_hat = rx > 0;
 
-    BER_sim(i) = sum(bits ~= bits_hat)/N;
-   % BER_theory(i) = qfunc(sqrt(2*snr));
-BER_theory(i) = 0.5 * erfc(sqrt(snr));
+    % حساب عدد البتات التي تم استقبالها بصورة خاطئة.
+    errors = sum(bits ~= bits_hat);
+
+    % حساب معدل خطأ البتات الناتج عن المحاكاة.
+    BER_sim(i) = errors/N;
+
+    % حساب معدل خطأ البتات النظري باستخدام erfc.
+    BER_theory(i) = 0.5*erfc(sqrt(snr_linear));
 
 end
 
-%% =========================
-%% Plot Results
-%% =========================
+%% 3. رسم نتائج المحاكاة والنتائج النظرية
+
+% إنشاء نافذة الرسم.
 figure('Color','w');
 
-semilogy(SNR_dB, BER_sim, 'bo-', 'LineWidth', 1.5);
-hold on;
-semilogy(SNR_dB, BER_theory, 'r--', 'LineWidth', 2);
+% رسم نتائج BER العملية.
+semilogy(SNR_dB,BER_sim,'bo-','LineWidth',1.5);
 
+hold on;
+
+% رسم نتائج BER النظرية.
+semilogy(SNR_dB,BER_theory,'r--','LineWidth',2);
+
+% إظهار شبكة الرسم.
 grid on;
 
-xlabel('SNR (dB)');
+% تسمية المحاور وإضافة عنوان الرسم.
+xlabel('E_b/N_0 (dB)');
 ylabel('Bit Error Rate (BER)');
-title('BPSK over AWGN Channel - BER Performance');
+title('BPSK over AWGN Channel');
 
-legend('Simulation', 'Theoretical');
+% إضافة مفتاح يوضح المنحنيات.
+legend('Simulation','Theoretical','Location','southwest');
 
+hold off;
+
+%% 4. حفظ الرسم
+
+% حفظ الشكل الناتج في ملف صورة.
 saveas(gcf,'BER_BPSK_AWGN.png');
+
+%% 5. عرض النتائج في نافذة الأوامر
+
+% عرض قيم BER العملية والنظرية للمقارنة.
+disp('SNR(dB)       Simulated BER       Theoretical BER');
+
+disp([SNR_dB(:),BER_sim(:),BER_theory(:)]);

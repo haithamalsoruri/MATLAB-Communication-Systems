@@ -1,17 +1,47 @@
-function tNew = timeScale(t,a)
-%TIMESCALE Continuous-Time Time Scaling
-%
-% Mathematical definition:
-%
-% x(t) ---> x(a*t)
-%
-% Input:
-%   t : Time vector
-%   a : Scaling factor
-%
-% Output:
-%   tNew : Scaled time vector
 
+function tNew = timeScale(t,a)
+% TIMESCALE تغيير المقياس الزمني
+%
+% الوصف:
+%   تقوم الدالة بتغيير مقياس متجه الزمن باستخدام المعامل a.
+%
+% العلاقة الرياضية:
+%   tNew = a*t
+%
+% المدخلات:
+%   t : متجه الزمن الأصلي.
+%   a : معامل تغيير المقياس الزمني.
+%
+% المخرجات:
+%   tNew : متجه الزمن بعد تغيير المقياس.
+%
+% مثال:
+%   t = -5:0.01:5;
+%   x = rect(timeScale(t,2),1);
+%   plot(t,x);
+%
+% ملاحظات:
+%   - إذا كان a أكبر من 1 يحدث ضغط زمني.
+%   - إذا كان a بين صفر و1 يحدث تمدد زمني.
+%   - إذا كان a سالباً يحدث عكس زمني مع تغيير المقياس.
+%   - إذا كان a صفراً تصبح قيمة الزمن صفراً لكل العينات.
+%
+% انظر أيضاً:
+%   timeReverse, timeShift
+
+    % التحقق من صلاحية متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن رقمياً وحقيقياً وصالحاً.');
+    end
+
+    % التحقق من معامل تغيير المقياس.
+    if ~isnumeric(a) || ~isscalar(a) || ...
+            ~isreal(a) || ~isfinite(a)
+        error('يجب أن يكون a قيمة عددية حقيقية.');
+    end
+
+    % تطبيق تغيير المقياس الزمني.
     tNew = a*t;
 
 end

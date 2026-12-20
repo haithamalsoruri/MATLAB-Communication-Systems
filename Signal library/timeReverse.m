@@ -1,17 +1,39 @@
-function tNew = timeReverse(t)
-%TIMEREVERSE Continuous-Time Time Reversal
-%
-% Mathematical definition:
-%
-% x(t) ---> x(-t)
-%
-% Input:
-%   t : Time vector
-%
-% Output:
-%   tNew : Time-reversed vector
 
+function tNew = timeReverse(t)
+% TIMEREVERSE عكس متجه الزمن
+%
+% الوصف:
+%   تقوم الدالة بعكس متجه الزمن حول نقطة الصفر.
+%   يستخدم الناتج لإنشاء النسخة المعكوسة زمنياً من الإشارة.
+%
+% العلاقة الرياضية:
+%   tNew = -t
+%
+% المدخلات:
+%   t : متجه الزمن الأصلي.
+%
+% المخرجات:
+%   tNew : متجه الزمن بعد العكس.
+%
+% مثال:
+%   t = -5:0.01:5;
+%   x = exp(t);
+%   y = exp(timeReverse(t));
+%   plot(t,y);
+%
+% ملاحظة:
+%   هذه الدالة تحول متجه الزمن فقط ولا تحسب الإشارة.
+%
+% انظر أيضاً:
+%   timeShift, timeScale, time_fold_shift
+
+    % التحقق من صلاحية متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن رقمياً وحقيقياً وصالحاً.');
+    end
+
+    % عكس الزمن حول الصفر.
     tNew = -t;
 
 end
-

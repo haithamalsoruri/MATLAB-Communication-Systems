@@ -1,55 +1,97 @@
-%%function x_rec = my_inverse_fourier(X,f,t,df)
-     %{
 
+function x_rec = my_inverse_fourier(X,f,t,df)
+% MY_INVERSE_FOURIER حساب تحويل فورييه العكسي بالتكامل العددي
+%
+% الوصف:
+%   تقوم هذه الدالة بإعادة بناء الإشارة في المجال الزمني
+%   انطلاقاً من تمثيلها في المجال الترددي X(f).
+%
+% العلاقة الرياضية:
+%
+%   x(t) = Integral[X(f)*exp(j*2*pi*f*t)] df
+%
+% المدخلات:
+%   X  : عينات تحويل فورييه في المجال الترددي.
+%   f  : متجه الترددات المقابل لعينات X.
+%   t  : متجه الزمن المطلوب إعادة بناء الإشارة عنده.
+%   df : الفاصل الترددي بين العينات.
+%
+% المخرجات:
+%   x_rec : الإشارة المعاد بناؤها في المجال الزمني.
+%
+% مثال:
+%   df = 0.1;
+%   f = -50:df:50;
+%   t = 0:0.001:1;
+%
+%   % يجب توفير X المحسوب من التحويل الأمامي.
+%   x_rec = my_inverse_fourier(X,f,t,df);
+%
+% ملاحظات:
+%   - يجب أن يتساوى عدد عناصر X و f.
+%   - يجب أن يكون متجه الترددات متزايداً ومنتظماً.
+%   - يجب أن تتطابق df مع الفاصل الترددي الفعلي.
+%   - إعادة البناء تقريب عددي يعتمد على مجال الترددات ودقتها.
+%
+% انظر أيضاً:
+%   my_fourier, trapz, spectrum
 
+    % التحقق من أن X و f متجهان ويحتويان على عينتين على الأقل.
+    if ~isvector(X) || ~isvector(f) || ...
+            numel(X) < 2 || numel(f) < 2
+        error('يجب أن يكون X و f متجهين يحتويان على عينتين على الأقل.');
+    end
 
-INPUT:
-    X, f, t, df
+    % التأكد من تساوي عدد عينات الطيف والترددات.
+    if numel(X) ~= numel(f)
+        error('يجب أن يتساوى عدد عناصر X و f.');
+    end
 
-FOR m = 1 TO length(t)
+    % التحقق من أن متجه الزمن صالح.
+    if ~isvector(t) || isempty(t) || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن رقمياً وصالحاً.');
+    end
 
-    Sum = 0
+    % التأكد من أن df قيمة عددية موجبة.
+    if ~isnumeric(df) || ~isscalar(df) || ...
+            ~isreal(df) || ~isfinite(df) || df <= 0
+        error('يجب أن تكون df قيمة عددية موجبة.');
+    end
 
-    FOR k = 1 TO length(f)
+    % تحويل المتجهات إلى صفوف لتوحيد اتجاهها.
+    X = X(:).';
+    f = f(:).';
+    t = t(:).';
 
-        theta = 2*pi*f(k)*t(m)
+    % حساب الفروق بين عينات التردد المتتالية.
+    df_values = diff(f);
 
-        W = cos(theta) + j*sin(theta)
+    % التأكد من أن الترددات متزايدة بانتظام.
+    if any(df_values <= 0)
+        error('يجب أن يكون متجه الترددات متزايداً.');
+    end
 
-        P = X(k)*W
+    % التحقق من تطابق df مع الفاصل الترددي الفعلي.
+    if any(abs(df_values-df) > 1e-10*max(1,abs(df)))
+        error('قيمة df لا تتطابق مع الفاصل الترددي في f.');
+    end
 
-        Sum = Sum + P
+    % تهيئة متجه الإشارة المعاد بناؤها.
+    x_rec = zeros(size(t));
 
-    END FOR
+    % المرور على جميع نقاط الزمن المطلوب إعادة البناء عندها.
+    for m = 1:numel(t)
 
-    x_rec(m) = Sum*df
+        % تكوين العامل الأسي المركب للتحويل العكسي.
+        W = exp(1i*2*pi*f*t(m));
 
-END FOR
+        % ضرب الطيف في العامل الأسي.
+        integrand = X .* W;
 
-OUTPUT x_rec
-
-
-    %}
- function x_rec = my_inverse_fourier(X,f,t,df)
-
-    for m = 1:length(t)
-
-        Sum = 0;
-
-        for k = 1:length(f)
-
-            theta = 2*pi*f(k)*t(m);
-
-            W = cos(theta) + 1i*sin(theta);
-
-            P = X(k)*W;
-
-            Sum = Sum + P;
-
-        end
-
-        x_rec(m) = Sum*df;
+        % حساب التكامل العددي بالنسبة للتردد.
+        x_rec(m) = trapz(f,integrand);
 
     end
 
- end
+end

@@ -1,20 +1,68 @@
+
 function P = signal_power(x,t)
-
-% SIGNALPOWER
-% Calculate the average power of a continuous-time signal.
+% SIGNAL_POWER حساب متوسط القدرة للإشارة
 %
-% Syntax:
-%   P = signalPower(x,t)
+% الوصف:
+%   تحسب الدالة متوسط القدرة للإشارة خلال المجال الزمني
+%   المحدد باستخدام التكامل العددي.
 %
-% Inputs:
-%   x : Signal samples
-%   t : Time vector
+% العلاقة الرياضية:
+%   P = (1/T)*Integral(abs(x(t))^2 dt)
 %
-% Output:
-%   P : Average signal power
+% حيث:
+%   T = t(end)-t(1)
+%
+% المدخلات:
+%   x : عينات الإشارة.
+%   t : متجه الزمن المقابل للعينات.
+%
+% المخرجات:
+%   P : متوسط القدرة خلال المجال المحدد.
+%
+% مثال:
+%   t = 0:0.001:2;
+%   x = sin(2*pi*5*t);
+%   P = signal_power(x,t);
+%
+% ملاحظات:
+%   - تدعم الدالة الإشارات المركبة.
+%   - يجب أن يكون عدد عناصر x و t متساوياً.
+%   - النتيجة متوسط قدرة على مجال محدود وليست
+%     بالضرورة القدرة المتوسطة الدورية على مجال لا نهائي.
+%
+% انظر أيضاً:
+%   signal_energy, trapz
 
-duration = t(end) - t(1);
+    % التحقق من الإشارة.
+    if ~isnumeric(x) || ~isvector(x) || numel(x)<2 || ...
+            any(~isfinite(x))
+        error('يجب أن يكون x متجهاً رقمياً صالحاً.');
+    end
 
-P = trapz(t, abs(x).^2) / duration;
+    % التحقق من الزمن.
+    if ~isnumeric(t) || ~isvector(t) || numel(t)<2 || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن حقيقياً وصالحاً.');
+    end
+
+    % التأكد من تساوي عدد العينات.
+    if numel(x) ~= numel(t)
+        error('يجب أن يتساوى عدد عناصر x و t.');
+    end
+
+    % توحيد اتجاه المتجهات.
+    x = x(:);
+    t = t(:);
+
+    % التأكد من أن الزمن متزايد.
+    if any(diff(t)<=0)
+        error('يجب أن يكون متجه الزمن متزايداً.');
+    end
+
+    % حساب مدة الإشارة.
+    duration = t(end)-t(1);
+
+    % حساب متوسط القدرة.
+    P = trapz(t,abs(x).^2)/duration;
 
 end

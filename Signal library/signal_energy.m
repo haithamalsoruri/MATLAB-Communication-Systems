@@ -1,24 +1,62 @@
+
 function E = signal_energy(t,x)
-
-% SIGNALENERGY
-% Calculate the energy of a continuous-time signal.
+% SIGNAL_ENERGY حساب طاقة الإشارة المستمرة عددياً
 %
-% Syntax:
-%   E = signalEnergy(x,t)
+% الوصف:
+%   تقوم الدالة بحساب الطاقة التقريبية للإشارة المستمرة
+%   باستخدام التكامل العددي بطريقة شبه المنحرف.
 %
-% Inputs:
-%   x : Signal samples
-%   t : Time vector
+% العلاقة الرياضية:
+%   E = Integral(abs(x(t))^2) dt
 %
-% Output:
-%   E : Signal energy
-% calculate integral  using tow methodds  
-% using numerical method 
-%dt = t(2)-t(1);
-%E = sum(abs(x).^2)*dt;
+% المدخلات:
+%   t : متجه الزمن المقابل لعينات الإشارة.
+%   x : عينات الإشارة.
+%
+% المخرجات:
+%   E : الطاقة التقريبية للإشارة.
+%
+% مثال:
+%   t = -5:0.001:5;
+%   x = exp(-t.^2);
+%   E = signal_energy(t,x);
+%
+% ملاحظات:
+%   - يجب أن يتساوى عدد عناصر t و x.
+%   - يجب أن يكون متجه الزمن متزايداً.
+%   - تستخدم الدالة abs(x).^2 لدعم الإشارات المركبة.
+%   - النتيجة تقريب عددي للطاقة ضمن المجال المحدد.
+%
+% انظر أيضاً:
+%   trapz, signal_power
 
-%using bulletin function 
-E = trapz(t, abs(x).^2);
+    % التحقق من صلاحية متجه الزمن.
+    if ~isnumeric(t) || ~isvector(t) || numel(t) < 2 || ...
+            ~isreal(t) || any(~isfinite(t))
+        error('يجب أن يكون t متجه زمن حقيقياً ويحتوي على عينتين على الأقل.');
+    end
 
+    % التحقق من صلاحية الإشارة.
+    if ~isnumeric(x) || ~isvector(x) || isempty(x) || ...
+            any(~isfinite(x))
+        error('يجب أن يكون x متجهاً رقمياً صالحاً.');
+    end
+
+    % التأكد من تساوي عدد عينات الإشارة والزمن.
+    if numel(t) ~= numel(x)
+        error('يجب أن يتساوى عدد عناصر t و x.');
+    end
+
+    % توحيد اتجاه المتجهات.
+    t = t(:).';
+    x = x(:).';
+
+    % التأكد من أن الزمن متزايد.
+    if any(diff(t) <= 0)
+        error('يجب أن يكون متجه الزمن متزايداً.');
+    end
+
+    % حساب الطاقة باستخدام التكامل العددي.
+    E = trapz(t,abs(x).^2);
 
 end
