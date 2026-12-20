@@ -32,12 +32,48 @@ runGit('git diff --cached --check');
 [status, ~] = system('git diff --cached --quiet');
 
 if status == 1
+
     fprintf('\n===== 3. SAVE CHANGES =====\n');
-    runGit('git commit -m "Update MATLAB project"');
+
+    commitMessage = strtrim(input( ...
+        'Enter commit message: ', 's'));
+
+    if isempty(commitMessage)
+        error('Commit message cannot be empty.');
+    end
+
+    messageFile = [tempname '.txt'];
+
+    fid = fopen(messageFile, 'w', 'n', 'UTF-8');
+
+    if fid < 0
+        error('Could not create commit message file.');
+    end
+
+    fwrite(fid, commitMessage, 'char');
+    fclose(fid);
+
+    try
+        runGit(['git commit -F "' messageFile '"']);
+    catch ME
+        if isfile(messageFile)
+            delete(messageFile);
+        end
+        rethrow(ME);
+    end
+
+    if isfile(messageFile)
+        delete(messageFile);
+    end
+
 elseif status ~= 0
+
     error('Could not inspect staged changes.');
+
 else
+
     fprintf('\nNo new changes to commit.\n');
+
 end
 
 fprintf('\n===== 4. CREATE VERIFIED BUNDLE =====\n');
@@ -46,9 +82,11 @@ runGit('git bundle create MATLAB-Comm-Updates.bundle main');
 runGit('git bundle verify MATLAB-Comm-Updates.bundle');
 
 [status, localHash] = system('git rev-parse main');
+
 if status ~= 0
     error('Could not read local commit.');
 end
+
 localHash = strtrim(localHash);
 
 [status, bundleOutput] = system( ...
@@ -74,6 +112,7 @@ fprintf('Download this file:\n%s\n', ...
 end
 
 function runGit(command)
+
 [status, output] = system(command);
 
 if ~isempty(output)
@@ -83,4 +122,5 @@ end
 if status ~= 0
     error('Git command failed: %s', command);
 end
+
 end
