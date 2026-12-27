@@ -1,5 +1,5 @@
 
-function carrier = Carrier(t,A,fc,phi)
+function carrier = Carrier(A,t,fc,phi)
 % CARRIER توليد إشارة الحامل
 %
 % الوصف:

@@ -36,11 +36,27 @@ figure;
 
 % Time Domain
 subplot(2,1,1);
-plot(t, modulated);
+
+% Plot the modulated signal
+plot(t, modulated, 'b');
+hold on
+
+% Calculate the upper and lower envelopes
+upper_envelope = abs(A .* massage);
+lower_envelope = -upper_envelope;
+
+% Plot the envelopes
+plot(t, upper_envelope, 'r--', 'LineWidth', 1.5);
+plot(t, lower_envelope, 'r--', 'LineWidth', 1.5);
+
 grid on;
 xlabel('Time (s)');
 ylabel('Amplitude');
-title('Modulated Signal');
+title('Modulated Signal with Envelopes');
+
+legend('Modulated Signal', ...
+       'Upper Envelope', ...
+       'Lower Envelope');
 
 
 subplot(2,1,2);

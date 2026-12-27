@@ -29,7 +29,7 @@ F = -50:0.1:50;
 A =input('Enter The Amplitude Value for carrier Signal :');
 phi = input('Enter The phase Value for carrier Signal :');
 
-carrier = Carrier(t,A,fc,phi);
+carrier = Carrier(A,t,fc,phi);
 
 %% 4. Generate Message Signal
 
