@@ -7,25 +7,33 @@ close all;
 
 %% 1. Time Parameters
 
-Ts = 0.01;
+%Ts = 0.01;
+Ts=input('Enter Sampling Period :');
+%{
+first : بداية المجال الزمني
+%   last  : نهاية المجال الزمني
+%   dt    : الفترة الزمنية بين العينات
+%}
+first=input('Enter the start of the time range :');
+last=input('Enter the End of the time range :');
 
-[t, Fs, N] = signal_parameters(-10, 10, Ts);
+[t, Fs, N] = signal_parameters(first, last, Ts);
 
 %% 2. Frequency Parameters
 
-fc = 2;
+fc =input('Enter the Carrier Frequency :');
 F = -50:0.1:50;
 
 %% 3. Generate Carrier Signal
 
-A = 2;
-phi = 0;
+A =input('Enter The Amplitude Value for carrier Signal :');
+phi = input('Enter The phase Value for carrier Signal :');
 
 carrier = Carrier(t,A,fc,phi);
 
 %% 4. Generate Message Signal
 
-T = 2;
+T =input('Enter the pulse width:');
 
 massage = Massage(t,T);
 
