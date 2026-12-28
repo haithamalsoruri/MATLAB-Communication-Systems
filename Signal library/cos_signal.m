@@ -1,5 +1,5 @@
 
-function y = cos_signal(A,f,phi,t)
+function y = cos_signal(A,f,t,phi)
 % COS_SIGNAL توليد إشارة جيب التمام
 %
 % الوصف:

@@ -33,6 +33,7 @@ phi=input('ادخل طور الاشارة الحامله ');
   modulated_signal=Modulated_Signal(message_signal,carrier_Signal);
 
   %%Calculated Frequency domain
+  F = -50:0.1:50;
   Xm=FT_massage(message_signal,t,F,dt);
   Xc=FT_carrier(carrier_Signal,t,F,dt);
  FT_modulated = my_fourier(modulated_signal,t,F,dt);
